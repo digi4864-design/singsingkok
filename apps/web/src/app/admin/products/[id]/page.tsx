@@ -10,6 +10,7 @@ import {
   removeThumbnailImageAction,
   setLimitedEventAction,
   clearLimitedEventAction,
+  toggleOptionHiddenAction,
 } from "./actions";
 import { ThumbnailUploadForm } from "./ThumbnailUploadForm";
 import { DetailImagesUploadForm } from "./DetailImagesUploadForm";
@@ -132,7 +133,10 @@ export default async function AdminProductDetailPage(props: PageProps<"/admin/pr
         </p>
       )}
 
-      <h2 className="text-sm font-semibold text-gray-700 mb-2">옵션별 가격</h2>
+      <h2 className="text-sm font-semibold text-gray-700 mb-1">옵션별 가격</h2>
+      <p className="text-xs text-gray-400 mb-2">
+        숨긴 옵션은 고객 화면에 보이지 않으며, 엑셀을 다시 업로드해도 숨김이 유지됩니다.
+      </p>
       <table className="w-full text-sm border border-gray-200 rounded-lg overflow-hidden">
         <thead className="bg-gray-50 text-gray-500">
           <tr>
@@ -150,8 +154,19 @@ export default async function AdminProductDetailPage(props: PageProps<"/admin/pr
               o.compliancePrice != null && o.sellingPrice < o.compliancePrice;
             const eventStatus = limitedEventStatuses[i];
             return (
-              <tr key={o.id}>
-                <td className="px-4 py-2">{o.optionName}</td>
+              <tr key={o.id} className={o.isHidden ? "bg-gray-50" : undefined}>
+                <td className="px-4 py-2">
+                  <span className={o.isHidden ? "text-gray-400 line-through" : undefined}>
+                    {o.optionName}
+                  </span>
+                  <form action={toggleOptionHiddenAction} className="mt-1">
+                    <input type="hidden" name="optionId" value={o.id} />
+                    <input type="hidden" name="productId" value={product.id} />
+                    <button type="submit" className="text-xs text-primary hover:underline">
+                      {o.isHidden ? "다시 보이기" : "숨기기"}
+                    </button>
+                  </form>
+                </td>
                 <td className="px-4 py-2 text-gray-500">{formatWon(o.price)}</td>
                 <td className="px-4 py-2">
                   <form action={updateOptionPriceAction} className="flex items-center gap-1.5">

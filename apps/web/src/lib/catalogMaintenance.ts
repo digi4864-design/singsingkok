@@ -6,7 +6,7 @@ import { prisma } from "@farm-mall/db";
 export async function deactivateFullySoldOutProducts(): Promise<string[]> {
   const candidates = await prisma.product.findMany({
     where: { isActive: true },
-    select: { id: true, name: true, displayName: true, options: { select: { isAvailable: true } } },
+    select: { id: true, name: true, displayName: true, options: { where: { isHidden: false }, select: { isAvailable: true } } },
   });
   const soldOut = candidates.filter((p) => p.options.length > 0 && p.options.every((o) => !o.isAvailable));
 

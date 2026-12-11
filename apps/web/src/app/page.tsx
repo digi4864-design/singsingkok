@@ -57,7 +57,7 @@ export default async function HomePage({
             name: true,
             displayName: true,
             thumbnailUrl: true,
-            options: { select: { sellingPrice: true, compliancePrice: true, isAvailable: true } },
+            options: { where: { isHidden: false }, select: { sellingPrice: true, compliancePrice: true, isAvailable: true } },
           },
           orderBy: { updatedAt: "desc" },
           skip: (page - 1) * PAGE_SIZE,

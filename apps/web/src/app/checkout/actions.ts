@@ -73,7 +73,7 @@ export async function createOrderAction(input: CheckoutInput): Promise<CheckoutR
     const option = optionMap.get(item.productOptionId);
     if (!option) return { ok: false, message: "존재하지 않는 상품 옵션이 포함되어 있습니다." };
     const productDisplayName = getStorefrontName(option.product);
-    if (!option.isAvailable) {
+    if (!option.isAvailable || option.isHidden) {
       return { ok: false, message: `품절된 상품이 포함되어 있습니다: ${productDisplayName}` };
     }
     lineItems.push({

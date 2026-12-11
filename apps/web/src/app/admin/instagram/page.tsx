@@ -18,7 +18,7 @@ const SELECT = {
   thumbnailImages: true,
   createdAt: true,
   instagramPostedAt: true,
-  options: { select: { sellingPrice: true } },
+  options: { where: { isHidden: false }, select: { sellingPrice: true } },
 } as const;
 
 function minPrice(options: { sellingPrice: number }[]): number | null {

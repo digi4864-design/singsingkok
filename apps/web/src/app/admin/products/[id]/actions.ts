@@ -84,6 +84,33 @@ export async function updateOptionPriceAction(formData: FormData) {
   revalidatePath("/");
 }
 
+// 옵션을 고객 화면에서 감추거나 다시 보이게 한다. 보이는 옵션이 하나도 남지 않으면
+// 가격 없는 상품 카드가 노출되므로 상품도 함께 비공개 전환한다.
+export async function toggleOptionHiddenAction(formData: FormData) {
+  await requireAdmin();
+  const optionId = String(formData.get("optionId"));
+  const productId = String(formData.get("productId"));
+
+  const option = await prisma.productOption.findUniqueOrThrow({
+    where: { id: optionId },
+    select: { isHidden: true },
+  });
+  await prisma.productOption.update({
+    where: { id: optionId },
+    data: { isHidden: !option.isHidden },
+  });
+
+  const visibleCount = await prisma.productOption.count({ where: { productId, isHidden: false } });
+  if (visibleCount === 0) {
+    await prisma.product.update({ where: { id: productId }, data: { isActive: false } });
+  }
+
+  revalidatePath(`/admin/products/${productId}`);
+  revalidatePath(`/products/${productId}`);
+  revalidatePath("/admin/products");
+  revalidatePath("/");
+}
+
 export async function setLimitedEventAction(formData: FormData) {
   await requireAdmin();
   const optionId = String(formData.get("optionId"));

@@ -59,7 +59,7 @@ export async function runStockAndDescriptionSync(): Promise<StockSyncSummary> {
       name: true,
       isActive: true,
       images: true,
-      options: { select: { id: true, optionName: true, isAvailable: true } },
+      options: { select: { id: true, optionName: true, isAvailable: true, isHidden: true } },
     },
     orderBy: { updatedAt: "asc" },
   });
@@ -131,7 +131,7 @@ export async function runStockAndDescriptionSync(): Promise<StockSyncSummary> {
       })
       .catch((err) => console.error(`상품 설명 갱신 실패 (${product.name}):`, err));
 
-    const hadAvailableBefore = product.options.some((o) => o.isAvailable);
+    const hadAvailableBefore = product.options.some((o) => o.isAvailable && !o.isHidden);
 
     for (const option of product.options) {
       const nowAvailable = info.optionAvailability.get(option.optionName);
@@ -150,7 +150,7 @@ export async function runStockAndDescriptionSync(): Promise<StockSyncSummary> {
     // 이미 비공개(isActive=false, 전체품절로 자동 비공개된 상태)라면 고객이 페이지에 들어와도
     // 아직 살 수 없으므로, 그 경우는 관리자가 수동으로 공개 전환할 때(toggleProductActiveAction)
     // 알림을 보낸다.
-    const hasAvailableAfter = product.options.some((o) => o.isAvailable);
+    const hasAvailableAfter = product.options.some((o) => o.isAvailable && !o.isHidden);
     if (product.isActive && !hadAvailableBefore && hasAvailableAfter) {
       await notifyRestockSubscribers(product.id, product.name).catch((err) =>
         console.error(`재입고 알림 발송 실패 (${product.name}):`, err)

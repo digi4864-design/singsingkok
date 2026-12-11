@@ -23,7 +23,7 @@ export default async function WishlistPage() {
             name: true,
             displayName: true,
             thumbnailUrl: true,
-            options: { select: { sellingPrice: true, compliancePrice: true, isAvailable: true } },
+            options: { where: { isHidden: false }, select: { sellingPrice: true, compliancePrice: true, isAvailable: true } },
           },
         },
       },

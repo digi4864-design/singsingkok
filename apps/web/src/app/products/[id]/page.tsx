@@ -24,7 +24,7 @@ export async function generateMetadata(props: PageProps<"/products/[id]">): Prom
       name: true,
       displayName: true,
       thumbnailUrl: true,
-      options: { select: { sellingPrice: true } },
+      options: { where: { isHidden: false }, select: { sellingPrice: true } },
     },
   });
   if (!product) return {};
@@ -57,7 +57,7 @@ export default async function ProductDetailPage(props: PageProps<"/products/[id]
   const [product, session] = await Promise.all([
     prisma.product.findUnique({
       where: { id },
-      include: { category: true, options: { orderBy: { sellingPrice: "asc" } } },
+      include: { category: true, options: { where: { isHidden: false }, orderBy: { sellingPrice: "asc" } } },
     }),
     auth(),
   ]);
