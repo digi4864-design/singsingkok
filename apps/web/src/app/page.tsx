@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { prisma } from "@farm-mall/db";
@@ -5,21 +6,59 @@ import { ProductCard } from "@/components/ProductCard";
 import { PromoBanner } from "@/components/PromoBanner";
 import { PromoPopup } from "@/components/PromoPopup";
 import { BulkOrderBanner } from "@/components/BulkOrderBanner";
+import { SearchInput } from "@/components/SearchInput";
 import { getStorefrontName } from "@/lib/productDisplay";
 import { auth } from "@/lib/auth";
 import { getHomepageSharedData } from "@/lib/homepageData";
+import {
+  HOME_TITLE,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  buildListPath,
+  buildPageMetadata,
+  parsePageNumber,
+} from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
 const PAGE_SIZE = 24;
 
-export default async function HomePage({
-  searchParams,
-}: {
-  searchParams: Promise<{ category?: string; q?: string; page?: string }>;
-}) {
+interface HomePageProps {
+  searchParams: Promise<{ category?: string; q?: string; page?: string; focus?: string }>;
+}
+
+// 첫 화면, 카테고리, 검색 결과가 모두 이 파일을 쓰므로 주소에 따라 제목과 설명을 나눈다.
+// layout.tsx의 " | 싱싱콕" 붙이기는 하위 폴더의 화면에만 적용되므로 여기서는 직접 붙인다.
+export async function generateMetadata({ searchParams }: HomePageProps): Promise<Metadata> {
   const { category: categorySlug, q, page: pageRaw } = await searchParams;
-  const page = Math.max(1, Number(pageRaw) || 1);
+
+  // 검색 결과 화면은 검색어마다 끝없이 생기므로 검색 사이트에 넣지 않는다
+  if (q) {
+    return { title: `상품 검색 | ${SITE_NAME}`, robots: { index: false, follow: true } };
+  }
+
+  const path = buildListPath(categorySlug, parsePageNumber(pageRaw));
+  if (!categorySlug) {
+    return buildPageMetadata({ title: HOME_TITLE, description: SITE_DESCRIPTION, path, isFullTitle: true });
+  }
+
+  const { categories } = await getHomepageSharedData();
+  const category = categories.find((c) => c.slug === categorySlug);
+  // 없는 카테고리 주소는 빈 화면이라 검색 사이트에 넣지 않는다
+  if (!category) return { robots: { index: false, follow: true } };
+
+  return buildPageMetadata({
+    title: `${category.name} | ${SITE_NAME}`,
+    description: `싱싱콕에서 판매하는 ${category.name} 상품과 가격을 한눈에 보고 고르세요.`,
+    path,
+    isFullTitle: true,
+  });
+}
+
+export default async function HomePage({ searchParams }: HomePageProps) {
+  const { category: categorySlug, q, page: pageRaw, focus } = await searchParams;
+  const page = parsePageNumber(pageRaw);
+  const shouldFocusSearch = focus === "search";
 
   const where = {
     isActive: true,
@@ -78,16 +117,15 @@ export default async function HomePage({
   const { categories, featuredProducts, setting, categorySections } = shared;
   const reviewStats = new Map(shared.reviewStatsEntries);
   // 히어로 문구가 "사과만 팔던 사장님" 창업 스토리라, 그때그때 바뀌는 제철 베스트 순서에
-  // 휘둘리지 않고 항상 사과 사진이 뜨도록 명시적으로 찾는다(없으면 다른 제철 상품으로 대체).
+  // 휘둘리지 않고 사과 사진만 쓴다. 사과가 없으면 사진을 아예 보여주지 않는다
+  // (다른 상품 사진이 설명 없이 나오면 이야기와 맞지 않는다).
   // "시나노골드"처럼 품종명만 쓰고 "사과"라는 글자가 안 들어간 상품도 있어 품종명 몇 개를
   // 같이 체크한다 - 글자 하나만 보면 그 상품이 품절돼 제철목록에서 빠질 때 히어로 사진이
   // 엉뚱한 상품(예: 복숭아)으로 바뀌어버리는 문제가 실제로 있었다.
   const APPLE_KEYWORDS = ["사과", "홍로", "시나노", "부사", "감홍", "아오리"];
   const heroImage =
     featuredProducts.find((p) => APPLE_KEYWORDS.some((k) => p.name.includes(k)) && p.thumbnailUrl)
-      ?.thumbnailUrl ??
-    featuredProducts.find((p) => p.thumbnailUrl)?.thumbnailUrl ??
-    null;
+      ?.thumbnailUrl ?? null;
 
   const firstPurchaseCouponEligible = Boolean(
     currentUser?.hasFirstPurchaseCoupon && !currentUser?.firstPurchaseCouponUsed
@@ -137,7 +175,8 @@ export default async function HomePage({
         <PromoBanner text="🎁 첫구매 감사 쿠폰 5,000원이 기다리고 있어요! (5만원 이상 구매 시 결제창에서 사용)" link={null} />
       )}
       {setting?.bulkOrderBannerEnabled && <BulkOrderBanner />}
-      {isDefaultView && <PromoPopup isLoggedIn={Boolean(session?.user)} />}
+      {/* 검색하러 온 손님에게는 혜택 창이 검색칸을 가리지 않게 띄우지 않는다 */}
+      {isDefaultView && !shouldFocusSearch && <PromoPopup isLoggedIn={Boolean(session?.user)} />}
       {isDefaultView && (
         <section className="bg-forest">
           <div className="max-w-6xl mx-auto px-4 py-14 md:py-16 flex flex-col md:flex-row items-center gap-10 md:gap-14">
@@ -145,7 +184,7 @@ export default async function HomePage({
               <h1 className="font-serif font-bold text-3xl md:text-[2.75rem] leading-snug text-background whitespace-pre-line">
                 {"쿠팡에서 사과만 팔던 사장님이,\n작은 시장을 차렸습니다"}
               </h1>
-              <p className="text-lg text-[#C9D2C2]">산지에서 바로, 사장님이 하나씩 골라 보내드려요</p>
+              <p className="text-lg text-[#C9D2C2]">과일부터 반찬거리까지, 한곳에서 편하게 고르세요</p>
             </div>
             {heroImage && (
               <div className="relative w-full md:w-[380px] h-56 md:h-72 rounded-2xl overflow-hidden shrink-0">
@@ -158,12 +197,7 @@ export default async function HomePage({
       <main className="max-w-6xl mx-auto px-4 py-8">
       <form action="/" className="mb-6 flex gap-2 max-w-md">
         {categorySlug && <input type="hidden" name="category" value={categorySlug} />}
-        <input
-          name="q"
-          defaultValue={q}
-          placeholder="상품명 검색"
-          className="flex-1 border border-sand rounded-lg px-3 py-2 text-sm"
-        />
+        <SearchInput defaultValue={q} shouldFocus={shouldFocusSearch} />
         <button
           type="submit"
           className="px-4 py-2 text-sm rounded-lg border border-sand hover:border-primary active:scale-95 transition-transform"
@@ -201,7 +235,7 @@ export default async function HomePage({
       {isDefaultView && featuredProducts.length > 0 && (
         <section className="mb-10">
           <h2 className="font-serif text-xl font-bold text-foreground mb-4">
-            지금 제철, 이번 주 베스트
+            싱싱콕 추천 상품
           </h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
             {featuredProducts.map((p) => (

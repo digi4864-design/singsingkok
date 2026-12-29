@@ -18,7 +18,6 @@ const BASE_HASHTAGS = [
   "싱싱콕",
   "신선식품",
   "농산물",
-  "산지직송",
   "신선배송",
   "장보기",
   "먹스타그램",
@@ -26,9 +25,7 @@ const BASE_HASHTAGS = [
   "제철음식",
   "건강한식탁",
   "농산물쇼핑몰",
-  "냉장직송",
   "오늘뭐먹지",
-  "국내산농산물",
   "신선한하루",
 ];
 
@@ -65,7 +62,7 @@ export function buildDefaultCaption(product: CaptionProduct, minPrice: number | 
   const careTip = findBestTip(name, ALL_CARE_TIPS);
   const careLine = careTip ? `\n\n🍽 맛있게 먹는 법\n${careTip}` : "";
 
-  return `${badge}\n\n${name}${priceLine}${careLine}\n\n산지에서 바로 받아보는 신선함, 싱싱콕에서 만나보세요 🥬\n🔗 ${productUrl}\n👉 더 많은 상품은 프로필 링크에서 만나보세요\n\n${hashtags}`;
+  return `${badge}\n\n${name}${priceLine}${careLine}\n\n오늘의 추천 상품, 싱싱콕에서 만나보세요 🥬\n🔗 ${productUrl}\n👉 더 많은 상품은 프로필 링크에서 만나보세요\n\n${hashtags}`;
 }
 
 export interface OverlayBadgeDraft {
