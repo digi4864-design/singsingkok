@@ -1,11 +1,14 @@
 import { prisma } from "@farm-mall/db";
+import { buildPageMetadata } from "@/lib/seo";
 import { BulkOrderForm } from "./BulkOrderForm";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
+export const metadata = buildPageMetadata({
   title: "기업 정기납품 · 대량구매 문의",
-};
+  description: "식당·카페 정기납품과 명절 선물세트·행사 답례품 대량구매를 상담해 드립니다.",
+  path: "/bulk-order",
+});
 
 export default async function BulkOrderPage() {
   const setting = await prisma.storeSetting.findUnique({ where: { id: "default" } });

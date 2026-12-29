@@ -11,7 +11,13 @@ import { TrackViewContent } from "@/components/TrackViewContent";
 import { auth } from "@/lib/auth";
 import { getStorefrontName, sanitizeDescriptionHtml, sanitizeSupplierNoticeText } from "@/lib/productDisplay";
 import { RestockSubscribeButton } from "@/components/RestockSubscribeButton";
-import { formatWon } from "@/lib/format";
+import {
+  buildPageMetadata,
+  buildProductDescription,
+  buildProductJsonLd,
+  getSellablePrices,
+  toSafeJsonLdText,
+} from "@/lib/seo";
 import { getLimitedEventStatus } from "@/lib/limitedEvent";
 
 // 카카오톡/문자/인스타그램 바이오 링크 등으로 상품이 공유될 때 실제 상품 사진·이름·가격이
@@ -24,31 +30,22 @@ export async function generateMetadata(props: PageProps<"/products/[id]">): Prom
       name: true,
       displayName: true,
       thumbnailUrl: true,
-      options: { where: { isHidden: false }, select: { sellingPrice: true } },
+      origin: true,
+      isActive: true,
+      options: { where: { isHidden: false }, select: { sellingPrice: true, isAvailable: true } },
     },
   });
   if (!product) return {};
 
-  const name = getStorefrontName(product);
-  const prices = product.options.map((o) => o.sellingPrice).filter((n) => n > 0);
-  const minPrice = prices.length ? Math.min(...prices) : null;
-  const description = minPrice != null ? `${formatWon(minPrice)}부터 · 산지직송 신선식품` : "산지직송 신선식품";
-
-  return {
-    title: name,
-    description,
-    openGraph: {
-      title: name,
-      description,
-      images: product.thumbnailUrl ? [{ url: product.thumbnailUrl }] : undefined,
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: name,
-      description,
-      images: product.thumbnailUrl ? [product.thumbnailUrl] : undefined,
-    },
-  };
+  return buildPageMetadata({
+    title: getStorefrontName(product),
+    description: buildProductDescription(
+      product.origin,
+      getSellablePrices(product.isActive, product.options)
+    ),
+    path: `/products/${id}`,
+    imageUrl: product.thumbnailUrl,
+  });
 }
 
 export default async function ProductDetailPage(props: PageProps<"/products/[id]">) {
@@ -116,8 +113,25 @@ export default async function ProductDetailPage(props: PageProps<"/products/[id]
   const hasMeaningfulDescription = Boolean(sanitizedDescription.replace(/<[^>]*>/g, "").trim());
   const sanitizedSupplierNotice = sanitizeSupplierNoticeText(product.supplierNotice);
 
+  const jsonLd = buildProductJsonLd({
+    id: product.id,
+    name: displayName,
+    origin: product.origin,
+    isActive: product.isActive,
+    imageUrls: thumbnailImages,
+    options: product.options,
+    reviewRatings: reviews.map((r) => r.rating),
+  });
+
   return (
     <main className="max-w-5xl mx-auto px-4 py-8">
+      {/* 검색 로봇만 읽는 상품 정보(구조화 데이터). 손님 눈에는 보이지 않는다. */}
+      {jsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: toSafeJsonLdText(jsonLd) }}
+        />
+      )}
       <TrackViewContent productId={product.id} productName={displayName} value={viewMinPrice} />
       <div className="grid md:grid-cols-2 gap-8">
         <ProductGallery

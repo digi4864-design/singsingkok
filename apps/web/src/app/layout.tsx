@@ -11,6 +11,7 @@ import { BottomNav } from "@/components/BottomNav";
 import { Logo } from "@/components/Logo";
 import { MetaPixel } from "@/components/MetaPixel";
 import { prisma } from "@farm-mall/db";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, buildSiteVerification } from "@/lib/seo";
 
 const gowunBatang = Gowun_Batang({
   variable: "--font-gowun-batang",
@@ -24,19 +25,20 @@ const plexSansKR = IBM_Plex_Sans_KR({
   subsets: ["latin"],
 });
 
-const SITE_URL = "https://www.singsingkok.co.kr";
-const SITE_TITLE = "싱싱콕";
-const SITE_DESCRIPTION = "신선한 농축산물을 산지에서 바로 받아보세요";
-
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: SITE_TITLE, template: `%s | ${SITE_TITLE}` },
+  title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
   description: SITE_DESCRIPTION,
+  // 검색 회사에서 받은 주인 확인 값. 비어 있으면 화면에 나오지 않는다.
+  verification: buildSiteVerification(
+    process.env.NAVER_SITE_VERIFICATION,
+    process.env.GOOGLE_SITE_VERIFICATION
+  ),
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: SITE_TITLE,
+    title: SITE_NAME,
   },
   // 카카오톡/문자/SNS로 링크를 공유했을 때(친구추천 링크, 상품 링크 등) 미리보기 카드가
   // 뜨도록 하는 기본값. 상품 상세페이지는 products/[id]/page.tsx의 generateMetadata가
@@ -45,14 +47,14 @@ export const metadata: Metadata = {
     type: "website",
     locale: "ko_KR",
     url: SITE_URL,
-    siteName: SITE_TITLE,
-    title: SITE_TITLE,
+    siteName: SITE_NAME,
+    title: SITE_NAME,
     description: SITE_DESCRIPTION,
-    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: SITE_TITLE }],
+    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: SITE_NAME }],
   },
   twitter: {
     card: "summary_large_image",
-    title: SITE_TITLE,
+    title: SITE_NAME,
     description: SITE_DESCRIPTION,
     images: ["/og-image.png"],
   },
