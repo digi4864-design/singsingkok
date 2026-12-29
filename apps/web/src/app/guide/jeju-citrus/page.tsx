@@ -16,10 +16,13 @@ export const metadata = buildPageMetadata({
 });
 
 // 다른 상품으로 바꾸려면 productId(상품 주소의 마지막 부분)를 바꾼다.
+// photoNumber는 상품 사진 중 몇 번째를 쓸지 정한다. 한라봉의 첫 사진은 포장 상자라서
+// 볼록한 꼭지가 잘 보이는 4번째 사진을 쓴다.
 const VARIETIES = [
   {
     name: "한라봉",
     productId: "cmy24fa7u0098l007tpe5omek",
+    photoNumber: 4,
     shape: "꼭지가 봉우리처럼 볼록",
     taste: "새콤달콤하고 향이 진함",
     season: "1~3월",
@@ -27,6 +30,7 @@ const VARIETIES = [
   {
     name: "천혜향",
     productId: "cmxqohf83000bl4083nhcvvh3",
+    photoNumber: 1,
     shape: "납작하고 껍질이 매끄럽고 얇음",
     taste: "신맛이 적고 순하며 과즙이 많음",
     season: "2~3월",
@@ -34,6 +38,7 @@ const VARIETIES = [
   {
     name: "레드향",
     productId: "cmxqohf6l0002l40806ee61hd",
+    photoNumber: 1,
     shape: "납작하고 껍질과 속에 붉은빛",
     taste: "신맛이 적고 알맹이가 굵음",
     season: "1~2월",
@@ -55,6 +60,7 @@ async function getVarietiesWithPrice() {
     select: {
       id: true,
       thumbnailUrl: true,
+      thumbnailImages: true,
       isActive: true,
       options: { where: { isHidden: false }, select: { sellingPrice: true, isAvailable: true } },
     },
@@ -65,7 +71,8 @@ async function getVarietiesWithPrice() {
     const sellablePrices = product ? getSellablePrices(product.isActive, product.options) : [];
     return {
       ...variety,
-      thumbnailUrl: product?.thumbnailUrl ?? null,
+      // 정한 번호의 사진이 없으면 대표 사진을 쓴다
+      thumbnailUrl: product?.thumbnailImages[variety.photoNumber - 1] ?? product?.thumbnailUrl ?? null,
       minPrice: sellablePrices.length > 0 ? Math.min(...sellablePrices) : null,
     };
   });
