@@ -206,8 +206,10 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         </button>
       </form>
 
+      {/* 전체·카테고리·쪽 번호는 Link 대신 a를 쓴다. 같은 첫 화면 주소에서 ? 뒤만 바뀌면
+          화면 제목과 대표 주소가 앞 화면 것으로 남아, 화면을 새로 열어야 맞게 나온다. */}
       <nav className="flex flex-wrap gap-6 mb-8 border-b border-sand overflow-x-auto">
-        <Link
+        <a
           href={q ? `/?q=${encodeURIComponent(q)}` : "/"}
           className={`pb-3 -mb-px text-[15px] whitespace-nowrap border-b-2 transition-colors ${
             !categorySlug
@@ -216,9 +218,9 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           }`}
         >
           전체
-        </Link>
+        </a>
         {categories.map((c) => (
-          <Link
+          <a
             key={c.id}
             href={`/?category=${c.slug}${q ? `&q=${encodeURIComponent(q)}` : ""}`}
             className={`pb-3 -mb-px text-[15px] whitespace-nowrap border-b-2 transition-colors ${
@@ -228,7 +230,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
             }`}
           >
             {c.name}
-          </Link>
+          </a>
         ))}
       </nav>
 
@@ -262,12 +264,12 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                     <h2 className="font-serif text-xl font-bold text-foreground">
                       {category.name}
                     </h2>
-                    <Link
+                    <a
                       href={`/?category=${category.slug}`}
                       className="text-sm text-foreground/40 hover:text-primary"
                     >
                       더보기 →
-                    </Link>
+                    </a>
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
                     {sectionProducts.map((p) => (
@@ -292,7 +294,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
           {totalPages > 1 && (
             <nav className="flex items-center justify-center gap-2 mt-10">
-              <Link
+              <a
                 href={pageHref(Math.max(1, page - 1))}
                 aria-disabled={page <= 1}
                 className={`px-3 py-1.5 text-sm rounded-lg border transition-transform active:scale-95 ${
@@ -302,11 +304,11 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                 }`}
               >
                 이전
-              </Link>
+              </a>
               <span className="text-sm text-gray-500">
                 {page} / {totalPages}
               </span>
-              <Link
+              <a
                 href={pageHref(Math.min(totalPages, page + 1))}
                 aria-disabled={page >= totalPages}
                 className={`px-3 py-1.5 text-sm rounded-lg border transition-transform active:scale-95 ${
@@ -316,7 +318,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                 }`}
               >
                 다음
-              </Link>
+              </a>
             </nav>
           )}
         </>

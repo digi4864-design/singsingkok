@@ -31,13 +31,26 @@ export function getSellablePrices(isActive: boolean, options: PriceOption[]): nu
 }
 
 /**
+ * 원산지 칸에서 실제 원산지만 꺼낸다.
+ * 공급사가 "상세페이지 참조"처럼 안내 글을 넣은 상품이 있어, 그런 값은 모르는 것으로 본다.
+ *
+ * 받는 값: origin - 원산지 칸의 글(없으면 null)
+ * 돌려주는 값: 원산지. 모르면 null
+ */
+function getKnownOrigin(origin: string | null): string | null {
+  const trimmedOrigin = origin?.trim();
+  if (!trimmedOrigin || /참조|참고|상세/.test(trimmedOrigin)) return null;
+  return trimmedOrigin;
+}
+
+/**
  * 상품의 검색 설명을 만든다. 예: "원산지 제주 · 23,430원부터 · 싱싱콕"
  *
  * 받는 값: origin - 원산지(모르면 null), sellablePrices - 살 수 있는 옵션의 가격 목록
  * 돌려주는 값: 설명 글. 모르는 부분은 뺀다
  */
 export function buildProductDescription(origin: string | null, sellablePrices: number[]): string {
-  const knownOrigin = origin?.trim();
+  const knownOrigin = getKnownOrigin(origin);
   const parts: string[] = [];
   if (knownOrigin) parts.push(`원산지 ${knownOrigin}`);
   if (sellablePrices.length > 0) parts.push(`${formatWon(Math.min(...sellablePrices))}부터`);
@@ -153,7 +166,7 @@ export function buildProductJsonLd(product: ProductJsonLdInput) {
   if (shownPrices.length === 0) return null;
 
   const productUrl = `${SITE_URL}/products/${product.id}`;
-  const origin = product.origin?.trim();
+  const origin = getKnownOrigin(product.origin);
   const ratings = product.reviewRatings;
   const ratingSum = ratings.reduce((sum, rating) => sum + rating, 0);
 

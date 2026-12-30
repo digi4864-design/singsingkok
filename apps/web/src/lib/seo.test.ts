@@ -112,3 +112,10 @@ test("상품 이름에 <가 있어도 화면 코드로 실행되지 않는다", 
   assert.equal(text.includes("<"), false);
   assert.equal(JSON.parse(text).name, name);
 });
+
+test("원산지 칸에 안내 글이 들어 있으면 원산지를 빼고 만든다", () => {
+  for (const origin of ["상세페이지 참조", "상품 상세 참고"]) {
+    assert.equal(buildProductDescription(origin, [12000]), "12,000원부터 · 싱싱콕");
+    assert.equal("additionalProperty" in buildProductJsonLd({ ...sampleProduct, origin })!, false);
+  }
+});
