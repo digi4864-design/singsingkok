@@ -9,6 +9,7 @@ import {
   groupOptions,
   pickDetailImages,
   planPhotos,
+  splitDescriptionImages,
   type DetailOption,
   type OptionRow,
   type PieceRange,
@@ -92,9 +93,9 @@ export function ProductDetailStory(props: ProductDetailStoryProps) {
   const { name, categoryName, photos, options } = props;
   const origin = getKnownOrigin(props.origin);
   // 공급사 글은 띄어쓰기가 모두 "줄을 바꾸지 않는 빈칸"이라 휴대폰에서 줄이 이상하게 끊긴다
-  const descriptionHtml = props.descriptionHtml.replace(/&nbsp;|\u00a0/g, " ").replace(/<p>\s*<\/p>/g, "");
+  const description = splitDescriptionImages(props.descriptionHtml.replace(/&nbsp;|\u00a0/g, " "));
+  const descriptionHtml = description.textHtml.replace(/<p>\s*<\/p>/g, "");
   const descriptionText = descriptionHtml.replace(/<[^>]*>/g, " ").trim();
-  const hasDescription = descriptionText !== "" || /<img/i.test(descriptionHtml);
 
   const guide = findProductGuide(name, categoryName, origin, descriptionText);
   const traits = [
@@ -104,8 +105,8 @@ export function ProductDetailStory(props: ProductDetailStoryProps) {
   ].filter((trait) => trait.text);
 
   const { cover, isCoverCloseUp, slots } = planPhotos(photos);
-  const detailImages = pickDetailImages(props.detailImages, photos);
-  const { storage, isIslandDeliveryBlocked } = collectHiddenNotes(props.detailImages);
+  const detailImages = pickDetailImages([...props.detailImages, ...description.images], photos);
+  const { storage, islandDelivery } = collectHiddenNotes(props.detailImages);
   const sellablePrices = getSellablePrices(props.isActive, options);
   const groups = groupOptions(options);
   const hasPieces = groups.some((group) => group.rows.some((row) => row.pieces));
@@ -157,11 +158,13 @@ export function ProductDetailStory(props: ProductDetailStoryProps) {
           <dt>배송비</dt>
           <dd>
             무료
-            {isIslandDeliveryBlocked ? (
+            {islandDelivery === "배송 불가" ? (
               <span className="block text-[15px] text-red-700">제주·도서산간에는 보내 드릴 수 없어요</span>
             ) : (
               <span className="block text-[13px] font-normal text-foreground/70">
-                제주·도서산간은 추가 배송비가 들 수 있어요
+                {islandDelivery === "추가 배송비"
+                  ? "제주 3,000원, 도서산간 6,000원의 추가 배송비가 들 수 있어요"
+                  : "제주·도서산간은 추가 배송비가 들 수 있어요"}
               </span>
             )}
           </dd>
@@ -241,13 +244,13 @@ export function ProductDetailStory(props: ProductDetailStoryProps) {
 
       <PhotoRow photos={slots[2]} alt={name} />
 
-      {(hasDescription || guide?.care) && (
+      {(descriptionText || guide?.care) && (
         <div className="mt-12 -mx-4 md:mx-0 bg-sand px-5 py-10 space-y-9 text-[17px] leading-relaxed">
-          {hasDescription && (
+          {descriptionText && (
             <div>
               <h2 className={HEADING_CLASS}>상품 안내</h2>
               <div
-                className="[&_p]:mb-3 [&_img]:mt-3 [&_img]:max-w-full [&_img]:h-auto"
+                className="[&_p]:mb-3"
                 dangerouslySetInnerHTML={{ __html: descriptionHtml }}
               />
             </div>
@@ -256,6 +259,9 @@ export function ProductDetailStory(props: ProductDetailStoryProps) {
             <div>
               <h2 className={HEADING_CLASS}>받으면 이렇게 하세요</h2>
               <p>{guide.care}</p>
+              <p className="mt-3 text-[13px] text-foreground/70">
+                상품에 붙은 보관 방법이 다르면 그 표시를 따라 주세요.
+              </p>
             </div>
           )}
         </div>
@@ -265,7 +271,8 @@ export function ProductDetailStory(props: ProductDetailStoryProps) {
         <h2 className={HEADING_CLASS}>주문 전에 알아 두세요</h2>
         <ul className="[&>li]:border-t [&>li]:border-sand [&>li]:py-3">
           <li>모양, 색, 크기가 사진과 조금 다를 수 있어요.</li>
-          <li>상품에 문제가 있으면 사진을 찍어 받은 날부터 7일 안에 고객센터로 알려 주세요.</li>
+          <li>받으면 바로 상태를 확인해 주세요. 문제가 있으면 사진을 찍어 되도록 그날, 늦어도 7일 안에 고객센터로
+            알려 주세요.</li>
           <li>원재료와 소비기한은 상품에 붙은 표시를 확인해 주세요.</li>
         </ul>
       </div>

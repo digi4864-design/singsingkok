@@ -1,7 +1,7 @@
 // 상품 상세정보 화면에 쓸 계산 모음.
 // 옵션 글자를 보기 좋게 묶고, 사진을 넣을 자리를 정하고, 다시 보여줄 필요가 없는 그림을 뺀다.
 
-import { findHiddenImageNote, type HiddenImageNote } from "./hiddenDetailImages.ts";
+import { findHiddenImageNote, isRepeatedPhoto, type HiddenImageNote } from "./hiddenDetailImages.ts";
 
 export interface DetailOption {
   id: string;
@@ -157,7 +157,8 @@ export interface PhotoPlan {
  * 돌려주는 값: 첫 장면 사진과 자리별 사진
  */
 export function planPhotos(photos: string[]): PhotoPlan {
-  const uniquePhotos = [...new Set(photos)];
+  // 대표 사진은 언제나 남기고, 그 뒤에서 되풀이되는 사진만 뺀다
+  const uniquePhotos = [...new Set(photos)].filter((url, i) => i === 0 || !isRepeatedPhoto(url));
   if (uniquePhotos.length <= 1) {
     return { cover: uniquePhotos[0] ?? null, isCoverCloseUp: uniquePhotos.length === 1, slots: [[], [], []] };
   }
@@ -183,12 +184,28 @@ export function pickDetailImages(detailImages: string[], photos: string[]): stri
  * 숨긴 그림에만 적혀 있던 보관 방법과 배송 안내를 모은다. 그림을 숨겨도 안내는 글로 남긴다.
  *
  * 받는 값: detailImages - 상세 그림 주소
- * 돌려주는 값: 보관 방법(모르면 null)과 제주·도서산간 배송 불가 여부
+ * 돌려주는 값: 보관 방법과 제주·도서산간 배송 안내. 모르면 null
  */
 export function collectHiddenNotes(detailImages: string[]): HiddenImageNote {
   const notes = detailImages.map(findHiddenImageNote);
   return {
     storage: notes.find((note) => note?.storage)?.storage ?? null,
-    isIslandDeliveryBlocked: notes.some((note) => note?.isIslandDeliveryBlocked),
+    islandDelivery: notes.find((note) => note?.islandDelivery)?.islandDelivery ?? null,
   };
+}
+
+/**
+ * 공급사 설명에서 글과 그림을 나눈다. 설명 속 그림도 아주 길어서 상세 이미지와 함께 접어 두기 위해서다.
+ *
+ * 받는 값: html - 공급사 설명
+ * 돌려주는 값: textHtml(그림을 뺀 설명)과 images(그림 주소 목록)
+ */
+export function splitDescriptionImages(html: string): { textHtml: string; images: string[] } {
+  const images: string[] = [];
+  const textHtml = html.replace(/<img\b[^>]*>/gi, (tag) => {
+    const url = tag.match(/\ssrc="(https:\/\/[^"]+)"/i)?.[1];
+    if (url) images.push(url.replace(/&amp;/g, "&"));
+    return "";
+  });
+  return { textHtml, images };
 }

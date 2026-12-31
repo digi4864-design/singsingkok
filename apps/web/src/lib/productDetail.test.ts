@@ -8,6 +8,7 @@ import {
   groupOptions,
   pickDetailImages,
   planPhotos,
+  splitDescriptionImages,
   splitOptionName,
 } from "./productDetail.ts";
 import { findProductGuide } from "./productGuides.ts";
@@ -89,11 +90,30 @@ test("숨긴 그림에만 있던 보관 방법과 배송 불가 안내는 남는
   const base = "https://example.com/products/";
   const frozenPollack = base + "cmy0oxjov007tjy08tlg944pd/manual-detail-1798066751906-yuwbp.jpg";
   const oysterKimchi = base + "cmxqohf720003l408236ilovh/manual-detail-1797462831087-9x5h1.jpg";
-  assert.deepEqual(collectHiddenNotes([frozenPollack]), { storage: "냉동", isIslandDeliveryBlocked: true });
-  assert.deepEqual(collectHiddenNotes([oysterKimchi]), { storage: null, isIslandDeliveryBlocked: true });
+  assert.deepEqual(collectHiddenNotes([frozenPollack]), { storage: "냉동", islandDelivery: "배송 불가" });
+  assert.deepEqual(collectHiddenNotes([oysterKimchi]), { storage: null, islandDelivery: "배송 불가" });
   assert.deepEqual(collectHiddenNotes(["https://example.com/long.jpg"]), {
     storage: null,
-    isIslandDeliveryBlocked: false,
+    islandDelivery: null,
+  });
+});
+
+test("숨긴 그림에 금액이 있던 상품만 추가 배송비 금액을 알려준다", () => {
+  const base = "https://example.com/products/";
+  assert.equal(collectHiddenNotes([base + "cmyapqlup00ghjs0720mrtdgh/manual-detail-1798673107422-egibp.jpg"]).islandDelivery, "추가 배송비");
+  assert.equal(collectHiddenNotes([base + "cmxc6emf1009tjk08157ojz5l/manual-detail-1797474127880-92yoz.jpg"]).islandDelivery, null);
+});
+
+test("내용이 같은 사진은 상세정보에서 빼고 대표 사진은 남긴다", () => {
+  const repeated = "https://example.com/products/cmthdovcd02uoukf8o8674d9q/thumb-2.jpg";
+  assert.equal(planPhotos(["main", repeated, "third"]).cover, "third");
+  assert.equal(planPhotos([repeated]).cover, repeated);
+});
+
+test("설명 속 그림은 글과 나누고 안전한 주소만 쓴다", () => {
+  assert.deepEqual(splitDescriptionImages('<p>안내<img src="https://a.com/1.jpg?x=1&amp;y=2"></p><img src="javascript:alert(1)">'), {
+    textHtml: "<p>안내</p>",
+    images: ["https://a.com/1.jpg?x=1&y=2"],
   });
 });
 

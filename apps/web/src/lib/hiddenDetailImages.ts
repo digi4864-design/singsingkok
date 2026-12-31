@@ -5,7 +5,8 @@ export type StorageMethod = "냉장" | "냉동" | "실온";
 
 export interface HiddenImageNote {
   storage: StorageMethod | null; // 보관 방법. 적혀 있지 않으면 null
-  isIslandDeliveryBlocked: boolean; // 제주·도서산간에 보낼 수 없는 상품인지
+  // 제주·도서산간 배송. "추가 배송비"는 금액이 적혀 있던 상품, 적혀 있지 않으면 null
+  islandDelivery: "추가 배송비" | "배송 불가" | null;
 }
 
 // 아래 네 목록은 위의 사진을 이어 붙이고 표를 넣은 그림이다.
@@ -83,8 +84,6 @@ const CHILLED_IMAGES = [
   "cmxwvo2ud0003jt08btmxke3a/manual-detail-1797834868094-ho3tm.jpg", // 육개장
   "cmtgkkpgk02j9ukg4giwyk3ah/manual-detail-1798006792339-a1bnz.jpg", // 메주
   "cmxza9tz40005l308x2jt6d1k/manual-detail-1798006588122-ob7g4.jpg", // 떡국떡
-  "cmy24fa3s002bl007t5kj3olx/manual-detail-1798179418815-hekg5.jpg", // 양념게장
-  "cmy24fa2n000dl0070t1es9at/manual-detail-1798179375955-o17cm.jpg", // 간장게장
   "cmy24fa2l000al0070x0vi0af/manual-detail-1798179126487-blque.jpg", // 무생채
   "cmxf9i3xy036pl008a8h7vqr0/manual-detail-1797466313107-7q6b5.jpg", // 자몽
   "cmwsxnzy801gul2072wq2in5x/manual-detail-1797468171048-r7jp9.jpg", // 레드자몽
@@ -108,7 +107,6 @@ const FROZEN_IMAGES = [
   "cmw8thecx0003js08x9jkrb8q/manual-detail-1797470900725-gtg85.jpg", // 갑오징어
   "cmxc6em9i0006jk08dqs7zsf3/manual-detail-1797474591441-87e09.jpg", // 두절 손질 참가자미
   "cmxj1uqym000ojq084wvchsmn/manual-detail-1797474950020-jki2f.jpg", // 반건조참돔
-  "cmv8ookia004vjy060anyb407/manual-detail-1797121747401-9eg6f.jpg", // 흰다리새우
   "cmvve1elt0001l808isnj00f2/manual-detail-1797469684085-susnk.jpg", // 과메기(야채세트)
   "cmw2s928c0008k007dy27ntjj/manual-detail-1797470189592-78tpz.jpg", // 한입 삼겹살
   "cmxc6em9h0005jk08ui11jjhe/manual-detail-1797474561553-khidh.jpg", // 뼈없는 국내산 돼지 갈비
@@ -141,6 +139,9 @@ const ROOM_TEMPERATURE_IMAGES = [
 
 // 보관 방법이 없거나 상품 이름과 맞지 않는 그림
 const NO_STORAGE_IMAGES = [
+  "cmy24fa3s002bl007t5kj3olx/manual-detail-1798179418815-hekg5.jpg", // 양념게장
+  "cmy24fa2n000dl0070t1es9at/manual-detail-1798179375955-o17cm.jpg", // 간장게장
+  "cmv8ookia004vjy060anyb407/manual-detail-1797121747401-9eg6f.jpg", // 흰다리새우
   "cmthdow0c034zukf8xv1jb8hb/manual-detail-1797118270209-82p6r.jpg", // 건조호랑이콩
   "cmy99hj7y02u0jt08s2zb7cli/manual-detail-1798587178235-ol8rs.jpg", // [1월4일 순차출고] 송화고버섯
   "cmurny0jx0034l304x5cbujrd/manual-detail-1797119110423-7fca0.jpg", // 1++등급 육회
@@ -156,8 +157,26 @@ const NO_STORAGE_IMAGES = [
   "cmxqohf720003l408236ilovh/manual-detail-1797462831087-9x5h1.jpg", // 생굴 겉절이
 ];
 
-// 맨 위 사진과 내용이 같고 주소만 다른 그림
-const SAME_AS_PHOTO_IMAGES = [
+// 맨 위 사진이나 다른 상세 그림과 내용이 같고 주소만 다른 그림
+const REPEATED_DETAIL_IMAGES = [
+  "cmtgkfmid01x6ukg467sob8u0/desc-1788623840680-0.jpg", // 레몬
+  "cmtejrrvp01asuk3o1uei44s6/manual-detail-1797466461455-61z4q.jpg", // 스테비아 대추방울토망고
+  "cmthdowcg039sukf8b99rilry/desc-1788623666004-0.jpeg", // 파래김
+  "cmthdow3y0367ukf86uawr569/desc-1788623663609-0.jpeg", // 구운곱창김
+  "cmtxuu48500pbl104nfibmu9r/detail-3-19ca7a1237.jpg", // 해남 햇 꿀고구마
+  "cmteju8pc01q9uk3o891fp427/desc-1788633893804-0.jpeg", // 양파
+  "cmtejgylz0000uk3op94tfqem/manual-detail-1797466100561-zuvgx.jpg", // 대추방울토마토 B
+  "cmtejp0mm00zmuk3osikev33d/manual-detail-1788702011104-b37k5.jpg", // 머스크 메론 B
+  "cmtejgylz0000uk3op94tfqem/manual-detail-1797466101963-w1got.jpg", // 대추방울토마토 B
+  "cmtejp0mm00zmuk3osikev33d/manual-detail-1788702013467-u7gij.jpg", // 머스크 메론 B
+  "cmtejlujr00mouk3oz8dmi2j0/manual-detail-1788381202711-gwilv.jpg", // 급냉 초당옥수수 / 노랑이
+  "cmtejlujr00mouk3oz8dmi2j0/manual-detail-1788381201203-0wdja.jpg", // 급냉 초당옥수수 / 노랑이
+  "cmtejrrvp01asuk3o1uei44s6/manual-detail-1797466459009-fxac1.jpg", // 스테비아 대추방울토망고
+  "cmurny15r015fl3049gs4p4yr/manual-detail-1797465327903-xyqoi.jpg", // 대추방울토마토
+  "cmtejgylz0000uk3op94tfqem/manual-detail-1797466101124-47zcz.jpg", // 대추방울토마토 B
+  "cmtejs0kk01bluk3ozs0h6u96/manual-detail-1788381685317-4z0zo.jpg", // 절임류
+  "cmtejrrvp01asuk3o1uei44s6/manual-detail-1797466460028-bnh70.jpg", // 스테비아 대추방울토망고
+  "cmtejp0mm00zmuk3osikev33d/manual-detail-1788702012304-yaeaj.jpg", // 머스크 메론 B
   "cmtejp0mm00zmuk3osikev33d/manual-detail-1788702010166-c8947.jpg", // 머스크 메론 B
   "cmtgkju3102fcukg4z8ih3qse/manual-detail-1788382774147-5wxee.jpg", // 곶감호두말이
   "cmtgkju3102fcukg4z8ih3qse/manual-detail-1788382775098-3jh98.jpg", // 곶감호두말이
@@ -171,24 +190,46 @@ const ISLAND_DELIVERY_BLOCKED_IMAGES = new Set([
   "cmxqohf720003l408236ilovh/manual-detail-1797462831087-9x5h1.jpg", // 생굴 겉절이
 ]);
 
+// 추가 배송비 금액이 적혀 있지 않은 그림. 나머지 표 그림에는 모두 제주 3,000원, 도서산간 6,000원이라고 적혀 있다
+const NO_ISLAND_FEE_IMAGES = new Set([...REPEATED_DETAIL_IMAGES, "cmxc6emf1009tjk08157ojz5l/manual-detail-1797474127880-92yoz.jpg"]); // 조생귤
+
+// 상품 사진끼리 내용이 같은 것. 상세정보에서만 빼고 맨 위 사진 칸에는 그대로 둔다
+const REPEATED_PHOTOS = new Set([
+  "cmxc6em9p0009jk080mo2ynyh/manual-thumb-1797123474905-rpxz1.jpg", // 구좌당근
+  "cmwsxnz5g0005l207q3xm3mj7/manual-thumb-1797123440534-1xgtf.jpg", // 두절손질가자미
+  "cmthdowcg039uukf8l0cl1nx6/thumb-4.jpg", // 잡육
+  "cmthdovcd02uoukf8o8674d9q/thumb-2.jpg", // 폭립
+]);
+
 const STORAGE_BY_IMAGE = new Map<string, StorageMethod | null>([
   ...CHILLED_IMAGES.map((name) => [name, "냉장"] as const),
   ...FROZEN_IMAGES.map((name) => [name, "냉동"] as const),
   ...ROOM_TEMPERATURE_IMAGES.map((name) => [name, "실온"] as const),
   ...NO_STORAGE_IMAGES.map((name) => [name, null] as const),
-  ...SAME_AS_PHOTO_IMAGES.map((name) => [name, null] as const),
+  ...REPEATED_DETAIL_IMAGES.map((name) => [name, null] as const),
 ]);
+
+/** 주소의 마지막 두 부분(상품 번호/파일 이름)을 돌려준다. 이 이름으로 목록에서 찾는다. */
+function getImageName(url: string): string {
+  return url.split("/").slice(-2).join("/");
+}
 
 /**
  * 숨기는 그림인지 보고, 그림에만 적혀 있던 안내를 돌려준다.
  *
  * 받는 값: url - 상세 그림 주소
- * 돌려주는 값: 보관 방법과 배송 불가 여부. 숨기는 그림이 아니면 null
+ * 돌려주는 값: 보관 방법과 제주·도서산간 배송 안내. 숨기는 그림이 아니면 null
  */
 export function findHiddenImageNote(url: string): HiddenImageNote | null {
-  // 주소의 마지막 두 부분(상품 번호/파일 이름)으로 찾는다
-  const imageName = url.split("/").slice(-2).join("/");
+  const imageName = getImageName(url);
   const storage = STORAGE_BY_IMAGE.get(imageName);
   if (storage === undefined) return null;
-  return { storage, isIslandDeliveryBlocked: ISLAND_DELIVERY_BLOCKED_IMAGES.has(imageName) };
+
+  if (ISLAND_DELIVERY_BLOCKED_IMAGES.has(imageName)) return { storage, islandDelivery: "배송 불가" };
+  return { storage, islandDelivery: NO_ISLAND_FEE_IMAGES.has(imageName) ? null : "추가 배송비" };
+}
+
+/** 앞에 나온 사진과 내용이 같은 사진인지 알려준다. 받는 값은 사진 주소다. */
+export function isRepeatedPhoto(url: string): boolean {
+  return REPEATED_PHOTOS.has(getImageName(url));
 }

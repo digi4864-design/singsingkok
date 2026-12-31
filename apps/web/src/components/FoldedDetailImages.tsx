@@ -34,6 +34,8 @@ export function FoldedDetailImages({ images, alt }: { images: string[]; alt: str
             alt={`${alt} 상세이미지 ${i + 1}`}
             width={1000}
             height={1000}
+            // 우리 저장소에 없는 그림은 크기를 줄이는 기능을 쓸 수 없어 그대로 보여준다
+            unoptimized={!new URL(src).hostname.endsWith(".public.blob.vercel-storage.com")}
             sizes="(max-width: 768px) 100vw, 672px"
             className="block w-full h-auto"
             onLoad={(event) => checkImageHeight(event.currentTarget)}
