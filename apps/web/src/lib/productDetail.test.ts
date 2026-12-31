@@ -110,10 +110,10 @@ test("내용이 같은 사진은 상세정보에서 빼고 대표 사진은 남�
   assert.equal(planPhotos([repeated]).cover, repeated);
 });
 
-test("설명 속 그림은 글과 나누고 안전한 주소만 쓴다", () => {
-  assert.deepEqual(splitDescriptionImages('<p>안내<img src="https://a.com/1.jpg?x=1&amp;y=2"></p><img src="javascript:alert(1)">'), {
+test("설명 속 그림은 글과 나누고 우리 저장소의 그림만 쓴다", () => {
+  assert.deepEqual(splitDescriptionImages('<p>안내<img src="https://s.public.blob.vercel-storage.com/1.jpg?x=1&amp;y=2"></p><img src="https://other.com/2.jpg">'), {
     textHtml: "<p>안내</p>",
-    images: ["https://a.com/1.jpg?x=1&y=2"],
+    images: ["https://s.public.blob.vercel-storage.com/1.jpg?x=1&y=2"],
   });
 });
 

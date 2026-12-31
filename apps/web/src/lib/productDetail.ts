@@ -197,13 +197,15 @@ export function collectHiddenNotes(detailImages: string[]): HiddenImageNote {
 /**
  * 공급사 설명에서 글과 그림을 나눈다. 설명 속 그림도 아주 길어서 상세 이미지와 함께 접어 두기 위해서다.
  *
+ * 우리 저장소에 없는 그림은 뺀다. 다른 서버가 막아 깨져 보이는 일이 있었다.
+ *
  * 받는 값: html - 공급사 설명
  * 돌려주는 값: textHtml(그림을 뺀 설명)과 images(그림 주소 목록)
  */
 export function splitDescriptionImages(html: string): { textHtml: string; images: string[] } {
   const images: string[] = [];
   const textHtml = html.replace(/<img\b[^>]*>/gi, (tag) => {
-    const url = tag.match(/\ssrc="(https:\/\/[^"]+)"/i)?.[1];
+    const url = tag.match(/\ssrc="(https:\/\/[\w.-]+\.public\.blob\.vercel-storage\.com\/[^"]+)"/i)?.[1];
     if (url) images.push(url.replace(/&amp;/g, "&"));
     return "";
   });
