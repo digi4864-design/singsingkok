@@ -25,13 +25,17 @@ const plexSansKR = IBM_Plex_Sans_KR({
   subsets: ["latin"],
 });
 
+// 네이버 서치어드바이저에서 받은 주인 확인 값. 누구나 볼 수 있는 값이라 비밀이 아니다.
+// 지우면 네이버 등록이 풀릴 수 있다.
+const NAVER_VERIFICATION_CODE = "35708808e3ec483b29ef86aa59beed9081f97e37";
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
   description: SITE_DESCRIPTION,
-  // 검색 회사에서 받은 주인 확인 값. 비어 있으면 화면에 나오지 않는다.
+  // 검색 회사에서 받은 주인 확인 값. 구글 값은 비어 있으면 화면에 나오지 않는다.
   verification: buildSiteVerification(
-    process.env.NAVER_SITE_VERIFICATION,
+    process.env.NAVER_SITE_VERIFICATION || NAVER_VERIFICATION_CODE,
     process.env.GOOGLE_SITE_VERIFICATION
   ),
   manifest: "/manifest.webmanifest",
