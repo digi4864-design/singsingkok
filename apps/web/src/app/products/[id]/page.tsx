@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@farm-mall/db";
 import { OptionSelector } from "@/components/OptionSelector";
+import { ProductDetailStory } from "@/components/ProductDetailStory";
 import { ProductGallery } from "@/components/ProductGallery";
 import { ReviewForm } from "@/components/ReviewForm";
 import { ReviewList } from "@/components/ReviewList";
@@ -92,8 +92,6 @@ export default async function ProductDetailPage(props: PageProps<"/products/[id]
   const avgRating =
     reviews.length > 0 ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length : null;
 
-  const detailImages =
-    product.images.length > 0 ? product.images : product.thumbnailUrl ? [product.thumbnailUrl] : [];
   const thumbnailImages =
     product.thumbnailImages.length > 0
       ? product.thumbnailImages
@@ -110,7 +108,6 @@ export default async function ProductDetailPage(props: PageProps<"/products/[id]
   // 최고집에서 매일 자동으로 가져오는 값이라 "<p></p>" 같은 실질적으로 빈 HTML이 들어올 수 있고,
   // 판매자(우리)만 봐야 할 내부 CS 대응 안내문이 섞여 있을 수 있어 걸러낸 뒤 노출한다.
   const sanitizedDescription = sanitizeDescriptionHtml(product.description);
-  const hasMeaningfulDescription = Boolean(sanitizedDescription.replace(/<[^>]*>/g, "").trim());
   const sanitizedSupplierNotice = sanitizeSupplierNoticeText(product.supplierNotice);
 
   const jsonLd = buildProductJsonLd({
@@ -193,31 +190,16 @@ export default async function ProductDetailPage(props: PageProps<"/products/[id]
         </div>
       </div>
 
-      {(detailImages.length > 0 || hasMeaningfulDescription) && (
-        <section className="mt-16">
-          <h2 className="text-lg font-bold text-gray-900 mb-4">상세정보</h2>
-          {hasMeaningfulDescription && (
-            <div
-              className="max-w-2xl mb-6 text-sm text-gray-700 leading-relaxed [&_p]:mb-3 [&_img]:max-w-full [&_img]:h-auto"
-              dangerouslySetInnerHTML={{ __html: sanitizedDescription }}
-            />
-          )}
-          <div className="flex flex-col">
-            {detailImages.map((src, i) => (
-              <div key={src} className="relative w-full">
-                <Image
-                  src={src}
-                  alt={`${displayName} 상세이미지 ${i + 1}`}
-                  width={1000}
-                  height={1000}
-                  sizes="(max-width: 768px) 100vw, 800px"
-                  className="w-full h-auto"
-                />
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
+      <ProductDetailStory
+        name={displayName}
+        categoryName={product.category?.name ?? null}
+        origin={product.origin}
+        photos={thumbnailImages}
+        detailImages={product.images}
+        descriptionHtml={sanitizedDescription}
+        isActive={product.isActive}
+        options={product.options}
+      />
 
       <section id="review" className="mt-16 max-w-2xl scroll-mt-20">
         <div className="flex items-center justify-between mb-4">

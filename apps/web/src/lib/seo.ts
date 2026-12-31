@@ -37,7 +37,7 @@ export function getSellablePrices(isActive: boolean, options: PriceOption[]): nu
  * 받는 값: origin - 원산지 칸의 글(없으면 null)
  * 돌려주는 값: 원산지. 모르면 null
  */
-function getKnownOrigin(origin: string | null): string | null {
+export function getKnownOrigin(origin: string | null): string | null {
   const trimmedOrigin = origin?.trim();
   if (!trimmedOrigin || /참조|참고|상세/.test(trimmedOrigin)) return null;
   return trimmedOrigin;
